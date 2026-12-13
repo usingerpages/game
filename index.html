@@ -5,7 +5,110 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#071018">
   <title>PROJECT EARTH RECLAIM</title>
-  <link rel="stylesheet" href="./css/style.css">
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+:root{color-scheme:dark;--cyan:#63e6ed;--cyan2:#b6fbff;--panel:rgba(5,15,24,.92);--line:rgba(99,230,237,.34);--muted:#8ca5b2}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071018;color:#eaf7fb;font-family:'Noto Sans JP',sans-serif;touch-action:none}
+#game-root{position:relative;width:100%;height:100%;overflow:hidden;background:#071018}
+#game-canvas{display:block;width:100%;height:100%;outline:none}
+.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 42%,rgba(12,45,58,.52),rgba(2,8,14,.91) 70%)}
+.hidden{display:none!important}
+.title-panel,.shop-panel,.result-panel{width:min(720px,100%);max-height:94%;overflow:auto;padding:clamp(22px,5vw,48px);background:var(--panel);border:1px solid var(--line);box-shadow:0 0 50px rgba(0,0,0,.45);backdrop-filter:blur(12px)}
+.eyebrow{margin:0 0 12px;color:var(--cyan);font:700 12px 'Rajdhani',sans-serif;letter-spacing:.22em}
+h1{margin:0;font:700 clamp(38px,8vw,76px)/.88 'Rajdhani',sans-serif;letter-spacing:.035em}
+h1 span{color:var(--cyan)}
+.subtitle{margin:13px 0 24px;color:var(--cyan2);letter-spacing:.35em;font-size:13px}
+.story{color:#c2d2d9;font-size:13px;line-height:2}
+.title-meta{display:flex;gap:18px;flex-wrap:wrap;margin:26px 0 22px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:600 12px 'Rajdhani',sans-serif;letter-spacing:.12em;color:#a7c1cb}
+button{font-family:inherit;cursor:pointer}
+.primary-button,.secondary-button{min-height:46px;padding:0 22px;border:1px solid var(--cyan);font-weight:700;letter-spacing:.06em}
+.primary-button{background:var(--cyan);color:#031218}
+.primary-button:hover{background:#b6fbff}
+.secondary-button{background:transparent;color:var(--cyan);margin-left:8px}
+.small-note{margin:22px 0 0;color:#7f99a6;font-size:11px;line-height:1.8}
+.shop-panel{width:min(680px,100%)}
+.shop-heading{display:flex;justify-content:space-between;align-items:end;gap:12px}
+h2{margin:0;font:700 34px 'Rajdhani',sans-serif;letter-spacing:.06em}
+.credits-box{color:var(--muted);font:600 12px 'Rajdhani',sans-serif}
+.credits-box strong{display:block;color:var(--cyan);font-size:25px;text-align:right}
+.shop-description{color:#a9bdc7;font-size:13px;line-height:1.8;margin:20px 0}
+.upgrade-list{display:grid;gap:10px}
+.upgrade{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px;border:1px solid rgba(99,230,237,.2);background:rgba(20,43,54,.45)}
+.upgrade h3{font-size:14px;margin:0 0 5px}
+.upgrade p{font-size:11px;color:#9db1ba;margin:0 0 7px;line-height:1.6}
+.upgrade small{font:600 11px 'Rajdhani',sans-serif;color:var(--cyan)}
+.buy-button{flex:0 0 auto;min-width:110px;padding:10px;border:1px solid var(--line);background:#102a35;color:#eaf7fb;font-weight:700}
+.buy-button span{display:block;color:var(--cyan);font:600 11px 'Rajdhani',sans-serif;margin-top:4px}
+.buy-button:disabled{opacity:.35;cursor:not-allowed}
+.shop-message{min-height:20px;color:var(--cyan);font-size:12px}
+.shop-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:12px}
+.shop-actions .secondary-button{margin:0}
+.result-panel{text-align:center;width:min(500px,100%)}
+.result-panel h2{font-size:clamp(30px,7vw,48px);color:var(--cyan)}
+.result-panel>p:not(.eyebrow){color:#b8cbd3;line-height:1.8}
+.result-stats{display:flex;justify-content:space-between;margin:26px 0;padding:15px;border-block:1px solid var(--line);color:#a9bdc7}
+.result-stats strong{color:var(--cyan);font:700 22px 'Rajdhani',sans-serif}
+.result-panel button{width:100%;margin:6px 0}
+#hud{position:absolute;inset:0;pointer-events:none}
+.hud-top{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 20px}
+.hud-mission{display:grid;gap:4px;text-shadow:0 2px 5px #000}
+.hud-mission small,.weapon-card small{font:600 11px 'Rajdhani',sans-serif;letter-spacing:.15em;color:var(--cyan)}
+.hud-mission strong{font-size:13px}
+.hud-credits{padding:8px 12px;background:rgba(3,13,20,.7);border:1px solid var(--line);font:600 12px 'Rajdhani',sans-serif;color:#9eb6c0}
+.hud-credits strong{color:var(--cyan);font-size:18px;margin-left:8px}
+.objective{position:absolute;top:92px;left:20px;padding:9px 12px;background:rgba(3,13,20,.65);border-left:2px solid var(--cyan);font-size:12px}
+.status-dot{display:inline-block;width:7px;height:7px;margin-right:8px;background:var(--cyan);border-radius:50%;box-shadow:0 0 8px var(--cyan)}
+.crosshair{position:absolute;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);opacity:.9}
+.crosshair:before,.crosshair:after{content:"";position:absolute;background:#c8fbff;box-shadow:0 0 4px #000}
+.crosshair:before{width:1px;height:18px;left:9px;top:1px}.crosshair:after{height:1px;width:18px;top:9px;left:1px}
+.hud-bottom{position:absolute;bottom:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:end}
+.status-card,.weapon-card{width:min(260px,48%);padding:11px 13px;background:rgba(3,13,20,.76);border:1px solid var(--line)}
+.status-line{display:flex;justify-content:space-between;font-size:11px;color:#a9bdc7;margin-bottom:5px}
+.status-line strong{font:700 15px 'Rajdhani',sans-serif;color:#fff}
+.bar{height:5px;background:#233640;margin-bottom:9px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:#7ce0a8;transition:width .15s}
+.energy-bar i{background:var(--cyan)}
+.energy-line{margin-top:5px}
+.weapon-card{width:auto;min-width:145px;display:grid;gap:4px;text-align:right}
+.weapon-card strong{font:700 20px 'Rajdhani',sans-serif;letter-spacing:.1em}
+.weapon-card span{font:600 11px 'Rajdhani',sans-serif;color:var(--cyan)}
+#desktop-hint{position:absolute;bottom:105px;left:50%;transform:translateX(-50%);font-size:10px;color:rgba(220,240,245,.6);white-space:nowrap}
+#damage-flash{position:absolute;inset:0;background:rgba(255,45,45,.0);transition:background .12s}
+#toast{position:absolute;top:24%;left:50%;transform:translateX(-50%);padding:10px 18px;background:rgba(3,18,26,.9);border:1px solid var(--cyan);color:var(--cyan);font:700 15px 'Rajdhani',sans-serif;letter-spacing:.1em;opacity:0;pointer-events:none;transition:opacity .2s}
+#mobile-controls{position:absolute;inset:0;pointer-events:none}
+.stick{position:absolute;left:22px;bottom:35px;width:116px;height:116px;border:1px solid rgba(182,251,255,.45);border-radius:50%;background:rgba(8,27,38,.28);pointer-events:auto;display:flex;align-items:center;justify-content:center;color:rgba(210,245,250,.55);font:600 10px 'Rajdhani',sans-serif;letter-spacing:.15em}
+.stick-knob{width:48px;height:48px;border-radius:50%;background:rgba(99,230,237,.25);border:1px solid rgba(182,251,255,.65);position:absolute}
+#look-zone{position:absolute;right:0;top:0;width:58%;height:75%;pointer-events:auto}
+.mobile-action,.mobile-jump{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(8,35,47,.8);border:1px solid var(--cyan);color:var(--cyan);font-weight:700}
+.mobile-action{right:25px;bottom:34px;width:82px;height:82px;font-size:15px}
+.mobile-action small{font:600 9px 'Rajdhani',sans-serif}
+.mobile-jump{right:125px;bottom:47px;width:52px;height:52px;font-size:22px}
+@media(max-width:600px){
+ .title-panel,.shop-panel,.result-panel{padding:22px 18px}
+ .story{font-size:11px}
+ .small-note{font-size:10px}
+ .hud-top{padding:12px}
+ .hud-mission strong{font-size:11px;max-width:210px}
+ .objective{top:76px;left:12px;font-size:10px}
+ .hud-bottom{left:10px;right:10px;bottom:12px}
+ .status-card{width:48%;padding:8px}
+ .weapon-card{min-width:110px;padding:8px}
+ .weapon-card strong{font-size:16px}
+ #desktop-hint{display:none}
+ .upgrade{padding:11px;gap:8px}
+ .upgrade p{max-width:210px}
+ .buy-button{min-width:88px;font-size:11px}
+}
+@media(hover:none),(pointer:coarse){#desktop-hint{display:none}}
+
+  
+#game-root{position:fixed;inset:0;width:100vw;height:100dvh;height:100vh;overflow:hidden}
+#game-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.screen{z-index:10}
+#hud{z-index:5}
+#mobile-controls{z-index:6}
+#toast{z-index:20}
+</style>
 </head>
 <body>
   <div id="game-root">
